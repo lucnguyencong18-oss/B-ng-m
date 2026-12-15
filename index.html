@@ -728,6 +728,19 @@ body.force-touch .tc,body.touch-device .tc{display:block}
 .tc-menu{display:none}
 body.force-touch .tc-menu,body.show-menu .tc-menu{display:block}
 
+
+/* ===== Kỹ năng (từ màn 15) + bong bóng nền ===== */
+#bubbles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1}
+.skill-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.skill-chip{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 11px;border-radius:12px;border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.1);color:#fde68a;font:600 13px var(--font-body)}
+.skill-bar .action-btn[aria-disabled="true"]{opacity:.55}
+.skill-bar .action-btn.ready{border-color:rgba(45,212,191,.7)}
+.tc-skills{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 178px);display:flex;gap:8px;pointer-events:none}
+.tc-skills .tc-btn{width:64px;height:44px}
+.tc-badge{pointer-events:none;align-self:center;padding:3px 8px;border-radius:999px;background:rgba(250,204,21,.9);color:#1c1500;font:800 10px var(--font-body)}
+.tc-btn[aria-disabled="true"]{opacity:.5}
+
 /* Responsive */
 @media (max-width:740px){
   .action-dock{
@@ -762,6 +775,7 @@ body.force-touch .tc-menu,body.show-menu .tc-menu{display:block}
 </style>
 </head>
 <body>
+<canvas id="bubbles" aria-hidden="true"></canvas>
 <div class="rotate-tip" id="rotate-tip" role="dialog" aria-label="Hãy xoay ngang màn hình">
   <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg>
   <div>Hãy xoay ngang điện thoại để chơi</div>
@@ -829,6 +843,11 @@ body.force-touch .tc-menu,body.show-menu .tc-menu{display:block}
         <div class="tc-joy" id="tc-joy" role="application" aria-label="Cần điều khiển di chuyển">
           <div class="tc-lbl">DI CHUYỂN</div>
           <div class="tc-knob" id="tc-knob"></div>
+        </div>
+        <div class="tc-skills" id="tc-skills">
+          <span class="tc-badge" id="m-double" hidden>BẮN ĐÔI ×2</span>
+          <button class="tc-btn" id="m-dash" type="button" hidden><span id="m-dash-l">LƯỚT</span><small>né</small></button>
+          <button class="tc-btn" id="m-shield" type="button" hidden><span id="m-shield-l">KHIÊN</span><small>chặn</small></button>
         </div>
         <div class="tc-btns">
           <button class="tc-btn" id="m-gun" type="button" aria-pressed="false"><span id="m-gun-l">SÚNG</span><small>ngắm</small></button>
@@ -936,6 +955,17 @@ body.force-touch .tc-menu,body.show-menu .tc-menu{display:block}
       </button>
     </div>
 
+    <div class="skill-bar" id="skill-bar" role="group" aria-label="Kỹ năng đặc biệt" hidden>
+      <div class="skill-chip" id="sk-double" hidden>⚡ Bắn đôi · luôn bật (màn 15+)</div>
+      <button id="sk-dash" class="action-btn" type="button" hidden title="Lướt nhanh một đoạn và né đạn (Q) · mở từ màn 17">
+        <span class="action-left"><span id="sk-dash-l">Lướt</span></span><kbd class="kbd">Q</kbd>
+      </button>
+      <button id="sk-shield" class="action-btn" type="button" hidden title="Khiên chặn mọi sát thương trong 3 giây (E) · mở từ màn 19">
+        <span class="action-left"><span id="sk-shield-l">Khiên</span></span><kbd class="kbd">E</kbd>
+      </button>
+    </div>
+
+
     <div class="radio-bar" aria-live="polite">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/>
@@ -952,12 +982,7 @@ body.force-touch .tc-menu,body.show-menu .tc-menu{display:block}
       <button id="tab-guide" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-guide">Hướng dẫn chơi</button>
       <button id="tab-settings" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-settings">Màn chơi &amp; Cài đặt</button>
       <div class="tabs-right">
-        <a id="dl-btn" class="btn" href="bong-dem-dot-nhap.html" download="bong-dem-dot-nhap.html">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          <span>Tải game (.html)</span>
-        </a>
+        
       </div>
     </div>
 
@@ -1843,6 +1868,13 @@ function shoot(e,to,own){
   if(victim)maxD=dist(e,victim);
   bullets.push({x:mx,y:my,px:e.x,py:e.y,tx:e.x,ty:e.y,a,own,vis:true,d:0,maxD,from:{x:e.x,y:e.y}});
   if(victim)hit(victim,own,{a});
+  if(own==='p'&&hasSkill('double')){
+    // Kỹ năng Bắn đôi: viên thứ hai bay song song và trúng ngay sau đó
+    const a2=a+(Math.random()<.5?-.05:.05);
+    bullets.push({x:mx+Math.cos(a+1.57)*4,y:my+Math.sin(a+1.57)*4,px:e.x,py:e.y,tx:e.x,ty:e.y,a:a2,own,vis:true,d:0,maxD,from:{x:e.x,y:e.y}});
+    if(victim)setTimeout(()=>{if(!over&&scene==='play'&&G.includes(victim)){hit(victim,'p',{a});try{gunSound('p')}catch{}}},90);
+    else setTimeout(()=>{try{gunSound('p')}catch{}},90);
+  }
   addMuzzleFlash(mx,my,a,own==='p'?'#fef08a':'#fb923c');
   emitConeSparks(mx,my,a,0.55,own==='p'?'#fde68a':'#fb923c',7,140);
   emitBurst(mx,my,'rgba(203,213,225,0.35)',3,40,'smoke',false);
@@ -1851,6 +1883,7 @@ function shoot(e,to,own){
 }
 function hurtPlayer(a){
   if(over)return;
+  if(P.shieldT>0||P.invT>0){P.popT=0.1;addPopup(P.x,P.y-14,P.shieldT>0?'KHIÊN CHẶN!':'NÉ!',P.shieldT>0?'#7dd3fc':'#5eead4',0.8);try{sfxHit()}catch{}return}
   const ab=Math.min(armor,DMG);armor-=ab;P.hp-=DMG-ab;
   P.flashT=0.11;P.popT=0.2;
   P.kx+=Math.cos(a)*110;P.ky+=Math.sin(a)*110;
@@ -2001,7 +2034,7 @@ function reset(){
   buildStaticMap();
   const body=()=>({a:0,v:0,vx:0,vy:0,kx:0,ky:0,phase:0,mv:0,duck:false,cool:.6,hp:100,flashT:0,popT:0,scaleX:1,scaleY:1});
   const startPos=pt(1,H-2);
-  P={...body(),...startPos,px:startPos.x,py:startPos.y,path:[],doc:false,bottles:D.b,step:0,stuck:0};
+  P={...body(),...startPos,px:startPos.x,py:startPos.y,path:[],doc:false,bottles:D.b,step:0,stuck:0,dashCd:0,shieldT:0,shieldCd:0,invT:0};
   G=L.guards.map((r,i)=>({
     ...body(),idx:i,name:['An','Bình','Cường','Dũng','Em','Giang'][i],
     hp:D.ghp,maxHp:D.ghp,meleeCd:0,strT:0,strDir:1,lookBase:null,route:r.map(a=>pt(...a)),wp:1%r.length,...pt(...r[0]),px:pt(...r[0]).x,py:pt(...r[0]).y,
@@ -2015,7 +2048,7 @@ function reset(){
   for(let i=0;i<MAX_POPUPS;i++)popupPool[i].active=false;
   dustMotes.forEach(m=>{m.x=Math.random()*(W*T);m.y=Math.random()*(H*T)});
   Cam.reset();HitStop.reset();
-  P.hp=100;P.cool=0;P.crouch=false;P.ammo=G.length*AMMO_PER_GUARD;armor=(G.length-1)*20;spawn();ui();
+  P.hp=100;P.cool=0;P.crouch=false;P.ammo=G.length*AMMO_PER_GUARD;armor=(G.length-1)*20;spawn();ui();skillUI(true);announceSkill();
 }
 function noise(x,y,r){noises.push({x,y,r,t:.6,max:.6,fresh:true})}
 
@@ -2486,6 +2519,8 @@ function update(realDt){
   if(dx||dy)P.hideAt=null;
   if(P.hideAt&&!P.path.length&&dist(P,P.hideAt)<10){P.crouch=true;P.hideAt=null;ui()}
   P.cool-=dt;P.duck=P.crouch&&P.cool<=0;
+  P.dashCd=Math.max(0,P.dashCd-dt);P.shieldCd=Math.max(0,P.shieldCd-dt);P.shieldT=Math.max(0,P.shieldT-dt);P.invT=Math.max(0,P.invT-dt);
+  skillUI();
   const run=!P.crouch&&(runBtn||keys.ShiftLeft||keys.ShiftRight),sp=P.crouch?45:run?140:75,ox=P.x,oy=P.y,oldTile=tile(P)+'';
   if(dx||dy)P.path=[];
   if(P.path.length){P.vx=P.vy=0;follow(P,sp,dt)}else{
@@ -2905,6 +2940,14 @@ function draw(){
     x2.font='700 9px "JetBrains Mono",monospace';x2.textAlign='center';x2.fillStyle='#38bdf8';
     x2.fillText('NẤP',P.x,P.y-17);
   }
+  if(P.shieldT>0){
+    const pulse=1+Math.sin(time*14)*0.06,fade=P.shieldT<0.8?(Math.sin(time*30)>0?1:0.35):1;
+    x2.save();x2.globalAlpha=0.85*fade;
+    x2.strokeStyle='#7dd3fc';x2.lineWidth=3;x2.beginPath();x2.arc(P.x,P.y,21*pulse,0,Math.PI*2);x2.stroke();
+    x2.globalAlpha=0.16*fade;x2.fillStyle='#38bdf8';x2.fill();x2.restore();
+  }else if(P.invT>0){
+    x2.save();x2.globalAlpha=0.5;x2.strokeStyle='#5eead4';x2.lineWidth=2;x2.beginPath();x2.arc(P.x,P.y,18,0,Math.PI*2);x2.stroke();x2.restore();
+  }
   man(P,'#0f172a',P.doc?'#f5c451':'#2dd4bf',false,true);
 
   // Floating Damage & Status Popups
@@ -3038,6 +3081,66 @@ function ui(){
   $('m-run').setAttribute('aria-pressed',runBtn);
 }
 
+/* ===== Kỹ năng đặc biệt (mở dần từ màn 15) ===== */
+const SKILL_LV={double:14,dash:16,shield:18};           // chỉ số màn (0 = màn 1)
+const hasSkill=k=>scene==='play'&&lv>=SKILL_LV[k];
+function moveDir(){
+  let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
+  if(joy.active&&(joy.x||joy.y)){dx=joy.x;dy=joy.y}
+  if(!dx&&!dy){dx=Math.cos(P.a);dy=Math.sin(P.a)}
+  const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l];
+}
+function doDash(){
+  if(!hasSkill('dash')||over||P.dashCd>0)return;
+  const[ux,uy]=moveDir();
+  emitBurst(P.x,P.y,'#5eead4',12,110,'spark',true);
+  for(let i=0;i<10;i++){if(freeBox(P.x+ux*9,P.y+uy*9)){P.x+=ux*9;P.y+=uy*9}else break}
+  P.path=[];P.vx=ux*150;P.vy=uy*150;P.px=P.x;P.py=P.y;P.hideAt=null;
+  P.dashCd=5;P.invT=0.35;P.popT=0.14;
+  noise(P.x,P.y,90);
+  emitBurst(P.x,P.y,'#99f6e4',10,80,'smoke',true);
+  addPopup(P.x,P.y-16,'LƯỚT!','#5eead4',0.9);
+  try{noiseBurst(0.2,'bandpass',1100,0.5,0,0.9);thump(420,120,0.14,0.25)}catch{}
+  skillUI(true);
+}
+function doShield(){
+  if(!hasSkill('shield')||over||P.shieldCd>0||P.shieldT>0)return;
+  P.shieldT=3;P.shieldCd=18;P.popT=0.14;
+  addPopup(P.x,P.y-16,'KHIÊN!','#7dd3fc',0.95);
+  feedback('medium',P.x,P.y,{col:'#7dd3fc',count:14,speed:90,trauma:0.2,ringR:50});
+  try{thump(300,500,0.25,0.3);noiseBurst(0.25,'bandpass',2200,0.25,0,1.2)}catch{}
+  skillUI(true);
+}
+let _skSig='';
+function skillUI(force){
+  const show={double:hasSkill('double'),dash:hasSkill('dash'),shield:hasSkill('shield')};
+  const dl=P.dashCd>0?Math.ceil(P.dashCd)+'s':'SẴN SÀNG';
+  const sl=P.shieldT>0?'ĐANG BẬT '+P.shieldT.toFixed(0)+'s':P.shieldCd>0?Math.ceil(P.shieldCd)+'s':'SẴN SÀNG';
+  const sig=[show.double,show.dash,show.shield,dl,sl,scene].join('|');
+  if(!force&&sig===_skSig)return;_skSig=sig;
+  $('skill-bar').hidden=!(show.double||show.dash||show.shield);
+  $('sk-double').hidden=!show.double;
+  $('sk-dash').hidden=!show.dash;$('sk-shield').hidden=!show.shield;
+  $('sk-dash-l').textContent='Lướt · '+dl;$('sk-shield-l').textContent='Khiên · '+sl;
+  $('sk-dash').classList.toggle('ready',P.dashCd<=0);$('sk-dash').setAttribute('aria-disabled',P.dashCd>0);
+  $('sk-shield').classList.toggle('ready',P.shieldCd<=0);$('sk-shield').setAttribute('aria-disabled',P.shieldCd>0&&P.shieldT<=0);
+  $('m-double').hidden=!show.double;
+  $('m-dash').hidden=!show.dash;$('m-shield').hidden=!show.shield;
+  $('m-dash-l').textContent=P.dashCd>0?'LƯỚT '+Math.ceil(P.dashCd):'LƯỚT';
+  $('m-shield-l').textContent=P.shieldT>0?'KHIÊN '+Math.ceil(P.shieldT):P.shieldCd>0?'KHIÊN '+Math.ceil(P.shieldCd):'KHIÊN';
+  $('m-dash').setAttribute('aria-disabled',P.dashCd>0);
+  $('m-shield').setAttribute('aria-disabled',P.shieldCd>0&&P.shieldT<=0);
+  $('m-shield').setAttribute('aria-pressed',P.shieldT>0);
+}
+function announceSkill(){
+  const msg=lv===SKILL_LV.double?'KỸ NĂNG MỚI: BẮN ĐÔI! Mỗi phát bắn ra 2 viên (40 sát thương).'
+           :lv===SKILL_LV.dash?'KỸ NĂNG MỚI: LƯỚT (Q) — lướt nhanh và né đạn.'
+           :lv===SKILL_LV.shield?'KỸ NĂNG MỚI: KHIÊN (E) — chặn mọi sát thương 3 giây.':'';
+  if(!msg)return;
+  BB.log=msg;
+  setTimeout(()=>{if(scene==='play')addPopup(P.x,P.y-22,msg.split(':')[1].split('—')[0].split('!')[0].trim(),'#fde68a',1.05)},350);
+}
+
 const joy={x:0,y:0,active:false,id:null};
 function takeCover(){
   if(scene!=='play'||over)return;
@@ -3105,6 +3208,8 @@ $('lv').onchange=e=>{lv=+e.currentTarget.value;sfxUiClick();play();e.currentTarg
 $('gun').onclick=e=>{e.currentTarget.blur();toggleGun()};
 $('act-fire').onclick=e=>{e.currentTarget.blur();doFire()};
 $('hide').onclick=e=>{e.currentTarget.blur();takeCover()};
+$('sk-dash').onclick=e=>{e.currentTarget.blur();doDash()};
+$('sk-shield').onclick=e=>{e.currentTarget.blur();doShield()};
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
 $('snd').onclick=e=>{
   const btn=e.currentTarget;
@@ -3142,17 +3247,30 @@ $('sfx-rng').oninput=e=>{prefs.sfxVol=e.target.value/100;$('sfx-val').textConten
 $('mus-rng').oninput=e=>{prefs.musicVol=e.target.value/100;$('mus-val').textContent=e.target.value+'%';savePrefs();applyAudioGains()};
 $('reduce-flash').onclick=e=>{prefs.reduceFlash=!prefs.reduceFlash;syncPrefControls();savePrefs();sfxUiClick();e.currentTarget.blur()};
 
-$('dl-btn').onclick=e=>{
-  try{
-    const clone=document.documentElement.cloneNode(true);
-    const lvSel=clone.querySelector('#lv');if(lvSel)lvSel.innerHTML='';
-    const dbgEl=clone.querySelector('#bb-debug');if(dbgEl){dbgEl.innerHTML='';dbgEl.hidden=true}
-    const blob=new Blob(['<!doctype html>\n'+clone.outerHTML],{type:'text/html;charset=utf-8'});
-    const url=URL.createObjectURL(blob);
-    e.currentTarget.href=url;
-    setTimeout(()=>URL.revokeObjectURL(url),4000);
-  }catch{}
-};
+
+/* Bong bóng nền — chuyển từ bubbles.js (Splash bubbles, © 85times.com) sang JS thuần, không cần jQuery */
+(function(){
+  const cv=document.getElementById('bubbles');if(!cv)return;
+  const cx=cv.getContext('2d'),N=75,minR=3,maxR=50,minM=5,maxM=8;
+  const rnd=(a,b)=>Math.random()*(b-a+1)+a;
+  let w=0,h=0,bs=[];
+  const size=()=>{w=cv.width=innerWidth;h=cv.height=innerHeight};
+  size();addEventListener('resize',size);
+  for(let i=0;i<N;i++)bs.push({x:rnd(w*.2,w*.8),y:rnd(0,h),r:rnd(minR,maxR),m:rnd(minM,maxM)});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last=0;
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(document.hidden||t-last<1000/33)return;last=t;
+    cx.clearRect(0,0,w,h);
+    for(const b of bs){
+      if(!reduce)b.y-=b.m;
+      if(b.y<-maxR){b.x=rnd(w*.2,w*.8);b.y=h+maxR;b.r=rnd(minR,maxR);b.m=rnd(minM,maxM)}
+      cx.beginPath();cx.arc(b.x,b.y,b.r,0,Math.PI*2);cx.fillStyle='rgba(127,138,153,0.1)';cx.fill();
+    }
+  }
+  requestAnimationFrame(frame);
+})();
 
 /* ===== Điều khiển cảm ứng ===== */
 const touchUI=()=>document.body.classList.contains('touch-device')||document.body.classList.contains('force-touch');
@@ -3184,6 +3302,8 @@ if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch-dev
   bind('m-gun',()=>{if(scene==='play')toggleGun()});
   bind('m-duck',()=>{if(scene==='play')toggleDuck()});
   bind('m-hide',()=>takeCover());
+  bind('m-dash',()=>doDash());
+  bind('m-shield',()=>doShield());
   bind('m-run',()=>{if(scene==='play')toggleRun()});
   bind('m-thr',()=>{if(scene==='play')toggleThrow()});
   // Nút BẮN: chạm là bắn, giữ để bắn liên tục
@@ -3229,6 +3349,8 @@ addEventListener('keydown',e=>{
   if(!e.repeat){
     if(over&&e.code==='KeyR'){reset();return}
     if(e.code==='KeyF')takeCover();
+    if(e.code==='KeyQ')doDash();
+    if(e.code==='KeyE')doShield();
     if(e.code==='KeyA')toggleGun();
     if(e.code==='KeyD')toggleRun();
     if(e.code==='KeyW')toggleThrow();
